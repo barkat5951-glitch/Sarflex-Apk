@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#070d1a" />
+  <title>SarfLex Pro — Arabic to Bengali Morphological Dictionary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070d1a;
+      --surface: #0f172a;
+      --surface-2: #162238;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Bengali", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, rgba(16,185,129,0.12), transparent 42%),
+                  radial-gradient(circle at top left, rgba(56,189,248,0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 84px;
+    }
+    .ar { font-family: "Amiri", serif; direction: rtl; }
+    .app { max-width: 920px; margin: 0 auto; padding: 14px 14px 28px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 13, 26, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      margin: -14px -14px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), var(--sky));
+      display: grid; place-items: center; color: #04131c; font-weight: 800; font-size: 1.2rem;
+    }
+    .title { font-weight: 700; font-size: 1.08rem; line-height: 1.2; }
+    .subtitle { font-size: 0.78rem; color: var(--muted); }
+    .pill-stat {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; color: var(--sky);
+      white-space: nowrap;
+    }
+
+    .search-card {
+      background: linear-gradient(180deg, rgba(22,34,56,0.92), rgba(15,23,42,0.95));
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .search-row { display: flex; gap: 8px; align-items: center; }
+    .search-input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 13px; color: var(--text); font-size: 1.45rem;
+      padding: 8px 14px; outline: none; text-align: right;
+    }
+    .search-input:focus { border-color: var(--emerald); }
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .btn-go { background: linear-gradient(135deg, var(--emerald), #059669); color: #032217; }
+    .btn-clear { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .kb-bar { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; scrollbar-width: none; }
+    .kb-bar::-webkit-scrollbar { display: none; }
+    .kb-key {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 9px; padding: 4px 10px; font-size: 1.15rem; cursor: pointer; flex: 0 0 auto;
+    }
+
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 5px 12px; font-size: 1rem; cursor: pointer; flex: 0 0 auto;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-top: 12px;
+    }
+    .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hero-word { font-size: 2.3rem; color: var(--sky); font-weight: 700; line-height: 1.2; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .icon-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.84rem; cursor: pointer;
+    }
+    .icon-btn.saved { border-color: var(--amber); color: var(--amber); }
+
+    .morph-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 12px;
+    }
+    .parts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .part { padding: 3px 9px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; }
+    .p-pre { background: rgba(251,113,133,0.16); color: #fda4af; }
+    .p-stem { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .p-suf { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tag {
+      font-size: 0.76rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid var(--border);
+    }
+    .meaning { font-size: 1.08rem; font-weight: 600; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .filter-input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text); padding: 10px 12px; margin-top: 10px; outline: none;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; margin-top: 10px; }
+    .tile {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .tile:hover { border-color: var(--emerald); }
+    .tile-ar { font-size: 1.3rem; color: var(--sky); text-align: right; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(7, 13, 26, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 4px; border-radius: 10px; cursor: pointer; font-size: 0.76rem; font-family: inherit;
+    }
+    .nav-btn.active { color: var(--emerald); background: rgba(16,185,129,0.1); font-weight: 700; }
+    .hidden { display: none; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #065f46; color: #ecfdf5; padding: 8px 16px; border-radius: 999px;
+      font-size: 0.85rem; z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo ar">ص</div>
+        <div>
+          <div class="title">SarfLex Pro</div>
+          <div class="subtitle">আরবি → বাংলা মরফোলজিক্যাল ডিকশনারি</div>
+        </div>
+      </div>
+      <div class="pill-stat" id="rootCount">৭৪ রুট • Form I–X</div>
+    </div>
+
+    <section id="tab-search">
+      <div class="search-card">
+        <div class="search-row">
+          <input id="q" class="search-input ar" type="text" placeholder="যেমন: نصرت، نصرن، ينصر، تنصر، يستغفرون" autocomplete="off" />
+          <button class="btn btn-clear" id="clearBtn">মুছুন</button>
+          <button class="btn btn-go" id="goBtn">খুঁজুন</button>
+        </div>
+        <div class="kb-bar" id="kb"></div>
+      </div>
+
+      <div class="chips" id="samples"></div>
+      <div id="results"></div>
+    </section>
+
+    <section id="tab-roots" class="hidden"></section>
+    <section id="tab-saved" class="hidden"></section>
+    <section id="tab-tools" class="hidden"></section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="search"><span>🔎</span><span>সার্চ</span></button>
+    <button class="nav-btn" data-tab="roots"><span>🌳</span><span>রুট ইনডেক্স</span></button>
+    <button class="nav-btn" data-tab="saved"><span>⭐</span><span>সেভড</span></button>
+    <button class="nav-btn" data-tab="tools"><span>⚙️</span><span>ডেটা ও হিস্ট্রি</span></button>
+  </nav>
+
+  <script>
+    const BASE_LEXICON = [
+      ["nasara","ن ص ر","نصر","نَصَرَ — يَنْصُرُ","Form I (نصر)","সাহায্য করা, বিজয়ী করা, রক্ষা করা"],
+      ["kataba","ك ت ب","كتب","كَتَبَ — يَكْتُبُ","Form I (نصر)","লেখা, লিপিবদ্ধ করা, নির্ধারিত করা"],
+      ["alima","ع ل م","علم","عَلِمَ — يَعْلَمُ","Form I (سمع)","জানা, অবগত হওয়া, জ্ঞান লাভ করা"],
+      ["faala","ف ع ل","فعل","فَعَلَ — يَفْعَلُ","Form I (فتح)","করা, সম্পাদন করা, কর্ম"],
+      ["zahaba","ذ ه ب","ذهب","ذَهَبَ — يَذْهَبُ","Form I (فتح)","যাওয়া, প্রস্থান করা, বিলুপ্ত হওয়া"],
+      ["jaala","ج ع ل","جعل","جَعَلَ — يَجْعَلُ","Form I (فتح)","বানানো, নির্ধারণ করা, করা"],
+      ["khalaqa","خ ل ق","خلق","خَلَقَ — يَخْلُقُ","Form I (نصر)","সৃষ্টি করা, গঠন করা"],
+      ["razaqa","ر ز ق","رزق","رَزَقَ — يَرْزُقُ","Form I (نصر)","রিযিক দেওয়া, জীবিকা দান করা"],
+      ["hamida","ح م د","حمد","حَمِدَ — يَحْمَدُ","Form I (سمع)","প্রশংসা করা, কৃতজ্ঞতা জানানো"],
+      ["shakara","ش ك ر","شكر","شَكَرَ — يَشْكُرُ","Form I (نصر)","কৃতজ্ঞতা প্রকাশ করা, ধন্যবাদ দেওয়া"],
+      ["qala","ق و ل","قول","قَالَ — يَقُولُ","Form I (أجوف)","বলা, বক্তব্য দেওয়া, উক্তি"],
+      ["dakhala","د خ ل","دخل","دَخَلَ — يَدْخُلُ","Form I (نصر)","প্রবেশ করা, ভেতরে যাওয়া"],
+      ["kharaja","خ ر ج","خرج","خَرَجَ — يَخْرُجُ","Form I (نصر)","বের হওয়া, প্রস্থান করা"],
+      ["samia","س م ع","سمع","سَمِعَ — يَسْمَعُ","Form I (سمع)","শোনা, শ্রবণ করা"],
+      ["nazara","ن ظ ر","نظر","نَظَرَ — يَنْظُرُ","Form I (نصر)","তাকানো, দেখা, বিবেচনা করা"],
+      ["hakama","ح ك م","حكم","حَكَمَ — يَحْكُمُ","Form I (نصر)","বিচার করা, শাসন করা, বিধান দেওয়া"],
+      ["abada","ع ب د","عبد","عَبَدَ — يَعْبُدُ","Form I (نصر)","ইবাদত করা, দাসত্ব করা"],
+      ["ghafara","غ ف ر","غفر","غَفَرَ — يَغْفِرُ","Form I (ضرب)","ক্ষমা করা, গোপন করে মাফ করা"],
+      ["rahima","ر ح م","رحم","رَحِمَ — يَرْحَمُ","Form I (سمع)","দয়া করা, অনুগ্রহ করা"],
+      ["hada","ه د ي","هدي","هَدَى — يَهْدِي","Form I (ناقص)","পথ দেখানো, হেদায়েত করা"],
+      ["sabara","ص ب ر","صبر","صَبَرَ — يَصْبِرُ","Form I (ضرب)","ধৈর্য ধরা, অবিচল থাকা"],
+      ["taba","ت و ب","توب","تَابَ — يَتُوبُ","Form I (أجوف)","তাওবা করা, ফিরে আসা"],
+      ["fataha","ف ت ح","فتح","فَتَحَ — يَفْتَحُ","Form I (فتح)","খোলা, বিজয় দান করা, ফয়সালা করা"],
+      ["daraba","ض ر ب","ضرب","ضَرَبَ — يَضْرِبُ","Form I (ضرب)","আঘাত করা, দৃষ্টান্ত দেওয়া, ভ্রমণ করা"],
+
+      // আরও ৫০টি কুরআনিক ও ক্লাসিক্যাল/MSA রুট
+      ["amana","ا م ن","امن","آمَنَ — يُؤْمِنُ","Form IV (أفعل)","ঈমান আনা, নিরাপদ থাকা, বিশ্বাস করা"],
+      ["amara","ا م ر","امر","أَمَرَ — يَأْمُرُ","Form I (نصر)","আদেশ করা, নির্দেশ দেওয়া"],
+      ["ata","ا ت ي","اتي","أَتَى — يَأْتِي","Form I (ناقص)","আসা, উপস্থিত হওয়া, প্রদান করা"],
+      ["akhaza","ا خ ذ","اخذ","أَخَذَ — يَأْخُذُ","Form I (نصر)","নেওয়া, গ্রহণ করা, পাকড়াও করা"],
+      ["akara","ا ك ل","اكل","أَكَلَ — يَأْكُلُ","Form I (نصر)","খাওয়া, ভক্ষণ করা"],
+      ["arada","ر و د","رود","أَرَادَ — يُرِيدُ","Form IV (أفعل)","ইচ্ছা করা, চাওয়া"],
+      ["arsala","ر س ل","رسل","أَرْسَلَ — يُرْسِلُ","Form IV (أفعل)","পাঠানো, রাসুল হিসেবে প্রেরণ করা"],
+      ["anzala","ن ز ل","نزل","أَنْزَلَ — يُنْزِلُ","Form IV (أفعل)","অবতীর্ণ করা, নামানো"],
+      ["ahya","ح ي ي","حيي","أَحْيَا — يُحْيِي","Form IV (أفعل)","জীবিত করা, প্রাণ দান করা"],
+      ["amwata","م و ت","موت","أَمَاتَ — يُمِيتُ","Form IV (أفعل)","মৃত্যু ঘটানো, মারা যাওয়া"],
+      ["qaraa","ق ر ا","قرا","قَرَأَ — يَقْرَأُ","Form I (فتح)","পড়া, তিলাওয়াত করা"],
+      ["qatala","ق ت ل","قتل","قَتَلَ — يَقْتُلُ","Form I (نصر)","হত্যা করা, লড়াই করা"],
+      ["qadara","ق د ر","قدر","قَدَرَ — يَقْدِرُ","Form I (ضرب)","ক্ষমতা রাখা, নির্ধারণ করা"],
+      ["qabila","ق ب ل","قبل","قَبِلَ — يَقْبَلُ","Form I (سمع)","গ্রহণ করা, কবুল করা"],
+      ["qaama","ق و م","قوم","قَامَ — يَقُومُ","Form I (أجوف)","দাঁড়ানো, প্রতিষ্ঠা করা, ওঠা"],
+      ["kafara","ك ف ر","كفر","كَفَرَ — يَكْفُرُ","Form I (نصر)","অস্বীকার করা, কুফরি করা"],
+      ["kaba","ك ذ ب","كذب","كَذَبَ — يَكْذِبُ","Form I (ضرب)","মিথ্যা বলা, অস্বীকার করা"],
+      ["kasaba","ك س ب","كسب","كَسَبَ — يَكْسِبُ","Form I (ضرب)","অর্জন করা, কামাই করা"],
+      ["lafaza","ل ف ظ","لفظ","لَفَظَ — يَلْفِظُ","Form I (نصر)","উচ্চারণ করা, মুখ থেকে বের করা"],
+      ["laqiya","ل ق ي","لقي","لَقِيَ — يَلْقَى","Form I (ناقص)","সাক্ষাৎ করা, সম্মুখীন হওয়া"],
+      ["malaka","م ل ك","ملك","مَلَكَ — يَمْلِكُ","Form I (ضرب)","মালিক হওয়া, কর্তৃত্ব করা"],
+      ["mana","م ن ع","منع","مَنَعَ — يَمْنَعُ","Form I (فتح)","বাধা দেওয়া, বিরত রাখা"],
+      ["nafa","ن ف ع","نفع","نَفَعَ — يَنْفَعُ","Form I (فتح)","উপকার করা, কাজে আসা"],
+      ["naqada","ن ق ض","نقض","نَقَضَ — يَنْقُضُ","Form I (نصر)","ভঙ্গ করা, ভেঙে ফেলা"],
+      ["wahaba","و ه ب","وهب","وَهَبَ — يَهَبُ","Form I (مثال)","দান করা, অনুগ্রহ করা"],
+      ["wajada","و ج د","وجد","وَجَدَ — يَجِدُ","Form I (مثال)","পাওয়া, খুঁজে পাওয়া"],
+      ["wasala","و ص ل","وصل","وَصَلَ — يَصِلُ","Form I (مثال)","পৌঁছানো, সংযুক্ত করা"],
+      ["wasafa","و ص ف","وصف","وَصَفَ — يَصِفُ","Form I (مثال)","বর্ণনা করা, গুণাগুণ বলা"],
+      ["wadaa","و ض ع","وضع","وَضَعَ — يَضَعُ","Form I (مثال)","রাখা, স্থাপন করা"],
+      ["yasara","ي س ر","يسر","يَسَرَ — يَيْسُرُ","Form I (مثال)","সহজ করা, স্বচ্ছল হওয়া"],
+      ["baatha","ب ع ث","بعث","بَعَثَ — يَبْعَثُ","Form I (فتح)","উত্থিত করা, পাঠানো"],
+      ["tabia","ت ب ع","تبع","تَبِعَ — يَتْبَعُ","Form I (سمع)","অনুসরণ করা, পেছনে যাওয়া"],
+      ["taraka","ت ر ك","ترك","تَرَكَ — يَتْرُكُ","Form I (نصر)","ত্যাগ করা, ছেড়ে দেওয়া"],
+      ["jamaa","ج م ع","جمع","جَمَعَ — يَجْمَعُ","Form I (فتح)","একত্র করা, সংগ্রহ করা"],
+      ["jahada","ج ه د","جهد","جَاهَدَ — يُجَاهِدُ","Form III (فاعل)","চেষ্টা করা, সংগ্রাম করা"],
+      ["hasiba","ح س ب","حسب","حَسِبَ — يَحْسَبُ","Form I (سمع)","গণনা করা, ধারণা করা"],
+      ["hafiza","ح ف ظ","حفظ","حَفِظَ — يَحْفَظُ","Form I (سمع)","হিফাজত করা, সংরক্ষণ করা, মুখস্থ করা"],
+      ["khasira","خ س ر","خسر","خَسِرَ — يَخْسَرُ","Form I (سمع)","ক্ষতিগ্রস্ত হওয়া, হারানো"],
+      ["daa","د ع و","دعو","دَعَا — يَدْعُو","Form I (ناقص)","ডাকা, আহ্বান করা, দোয়া করা"],
+      ["zakara","ذ ك ر","ذكر","ذَكَرَ — يَذْكُرُ","Form I (نصر)","স্মরণ করা, আলোচনা করা"],
+      ["raaa","ر ا ي","راي","رَأَى — يَرَى","Form I (لفيف)","দেখা, উপলব্ধি করা, মত দেওয়া"],
+      ["sajada","س ج د","سجد","سَجَدَ — يَسْجُدُ","Form I (نصر)","সিজদা করা, মাথা নত করা"],
+      ["saala","س ا ل","سال","سَأَلَ — يَسْأَلُ","Form I (فتح)","জিজ্ঞাসা করা, চাওয়া"],
+      ["shafaa","ش ف ع","شفع","شَفَعَ — يَشْفَعُ","Form I (فتح)","সুপারিশ করা, জোড়া লাগানো"],
+      ["sadara","ص د ر","صدر","صَدَرَ — يَصْدُرُ","Form I (نصر)","প্রকাশিত হওয়া, উৎপন্ন হওয়া"],
+      ["zarama","ظ ل م","ظلم","ظَلَمَ — يَظْلِمُ","Form I (ضرب)","জুলুম করা, অন্যায় করা"],
+      ["arafa","ع ر ف","عرف","عَرَفَ — يَعْرِفُ","Form I (ضرب)","চেনা, পরিচিত হওয়া"],
+      ["ghalaba","غ ل ب","غلب","غَلَبَ — يَغْلِبُ","Form I (ضرب)","পরাজিত করা, বিজয়ী হওয়া"],
+      ["fakkara","ف ك ر","فكر","فَكَّرَ — يُفَكِّرُ","Form II (فعّل)","চিন্তা করা, ভেবে দেখা"],
+      ["karuma","ك ر م","كرم","كَرُمَ — يَكْرُمُ","Form I (كرم)","সম্মানিত হওয়া, উদার হওয়া"]
+    ].map(([id, root, lemma, diacritics, bab, meaning]) => ({ id, root, lemma, diacritics, bab, meaning }));
+
+    let LEXICON = [...BASE_LEXICON];
+
+    function updateBadgeCount() {
+      document.getElementById("rootCount").textContent = `${LEXICON.length} রুট • Form I–X`;
+    }
+
+    const KB_KEYS = ["ء","أ","إ","آ","ة","ى","ؤ","ئ","َ","ِ","ُ","ّ","ْ","و","ف","ب","ال","ون","ين","ات"];
+    const PREFIXES = ["وال","فال","بال","كال","لال","ال","و","ف","ب","ك","ل","س"];
+    const SUFFIXES = [
+      { s:"تما", tag:"তোমাদের দুজনকে/এর" }, { s:"تم", tag:"তোমাদের (বহুবচন পু.)" },
+      { s:"تن", tag:"তোমাদের (বহুবচন স্ত্রী)" }, { s:"هما", tag:"তাদের দুজনকে/এর" },
+      { s:"هم", tag:"তাদের (বহুবচন পু.)" }, { s:"هن", tag:"তাদের (বহুবচন স্ত্রী)" },
+      { s:"نا", tag:"আমাদের" }, { s:"ني", tag:"আমাকে" },
+      { s:"ون", tag:"বহুবচন পু." }, { s:"ين", tag:"বহুবচন/দ্বিবচন বা স্ত্রী" },
+      { s:"ات", tag:"বহুবচন স্ত্রী" }, { s:"وا", tag:"তারা (অতীত)" },
+      { s:"ت", tag:"আমি/তুমি/সে(স্ত্রী) অতীত" }, { s:"ن", tag:"বহুবচন স্ত্রী/তা'কীদ" },
+      { s:"ها", tag:"তার (স্ত্রী)" }, { s:"ه", tag:"তার (পু.)" }, { s:"ك", tag:"তোমার" }
+    ];
+
+    function normAr(str) {
+      return (str || "")
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه")
+        .trim();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    function speakAr(text) {
+      if (!("speechSynthesis" in window)) return toast("ব্রাউজারে অডিও সাপোর্ট নেই");
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    function analyzeWord(raw) {
+      const norm = normAr(raw);
+      if (!norm) return [];
+      const out = [], seen = new Set();
+      const push = (entry, pre, stem, suf, meaning, babTag, roleTag) => {
+        const key = `${entry.id}|${pre}|${stem}|${suf}|${meaning}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ entry, pre, stem, suf, meaning, babTag, roleTag });
+      };
+
+      const vars = [{ t: norm, pre: "", suf: "", sufTag: "" }];
+      for (const p of PREFIXES) {
+        if (norm.startsWith(p) && norm.length - p.length >= 2) {
+          vars.push({ t: norm.slice(p.length), pre: p, suf: "", sufTag: "" });
+        }
+      }
+      for (const v of [...vars]) {
+        for (const sf of SUFFIXES) {
+          if (v.t.endsWith(sf.s) && v.t.length - sf.s.length >= 2) {
+            vars.push({ t: v.t.slice(0, -sf.s.length), pre: v.pre, suf: sf.s, sufTag: sf.tag });
+          }
+        }
+      }
+
+      for (const entry of LEXICON) {
+        const rParts = entry.root.split(" ");
+        const [r1, r2, r3] = rParts.length === 3 ? rParts : ["", "", ""];
+        const base = entry.meaning.split(",")[0];
+        const stem = normAr(entry.lemma);
+        for (const v of vars) {
+          const sNote = v.sufTag ? ` + ${v.sufTag}` : "";
+          if (v.t === stem) push(entry, v.pre, v.t, v.suf, `${base} — অতীতকাল${sNote}`, entry.bab, "Past");
+          if (v.t.length === 4 && v.t.slice(1) === stem && ["ي","ت","ا","ن"].includes(v.t[0])) {
+            const m = { ي:"সে(পু.)/তারা(স্ত্রী)", ت:"তুমি/সে(স্ত্রী)", ا:"আমি", ن:"আমরা" };
+            push(entry, v.pre, v.t, v.suf, `${base} — মুদারি (${m[v.t[0]]})${sNote}`, entry.bab, "Imperfect");
+          }
+          if (v.t === "است"+stem || (v.t.startsWith("يست") && v.t.slice(3) === stem)) {
+            push(entry, v.pre, v.t, v.suf, `${base} চাওয়া/প্রার্থনা করা${sNote}`, "Form X (استفعل)", "Form X");
+          }
+          if (r1 && v.t === "م"+r1+"ا"+r2+r3) push(entry, v.pre, v.t, v.suf, `${base}কারী${sNote}`, "Active Participle", "ফায়িল");
+          if (r1 && v.t === "م"+r1+r2+"و"+r3) push(entry, v.pre, v.t, v.suf, `যার উপর ${base} ঘটেছে${sNote}`, "Passive Participle", "মাফঊল");
+          if (entry.meaning.includes(raw.trim())) push(entry, "", entry.lemma, "", `${entry.lemma} — ${entry.meaning}`, entry.bab, "Reverse");
+        }
+      }
+      return out;
+    }
+
+    function getList(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
+    function setList(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    function toggleSave(term) {
+      const cur = getList("sl_saved");
+      const next = cur.includes(term) ? cur.filter(x => x !== term) : [term, ...cur];
+      setList("sl_saved", next);
+      renderSearch(document.getElementById("q").value);
+      toast(cur.includes(term) ? "সেভড থেকে সরানো হয়েছে" : "সেভড তালিকায় যুক্ত হয়েছে");
+    }
+
+    function renderSearch(query) {
+      const box = document.getElementById("results");
+      const q = (query || "").trim();
+      if (!q) {
+        box.innerHTML = `<div class="card muted">উপরে যেকোনো আরবি ফর্ম বা বাংলা অর্থ লিখে খুঁজুন।</div>`;
+        return;
+      }
+      const hist = [q, ...getList("sl_hist").filter(x => x !== q)].slice(0, 50);
+      setList("sl_hist", hist);
+
+      const matches = analyzeWord(q);
+      const isSaved = getList("sl_saved").includes(q);
+      if (!matches.length) {
+        box.innerHTML = `<div class="card"><div class="hero-word ar">${q}</div><p class="muted">এই সেটে সরাসরি ম্যাচ পাওয়া যায়নি। "ডেটা ও হিস্ট্রি" থেকে JSON ইমপোর্ট করে আরও রুট যুক্ত করতে পারেন।</p></div>`;
+        return;
+      }
+      const p = matches[0].entry;
+      const [r1, r2, r3] = p.root.split(" ");
+      const babs = [
+        [p.lemma, "Form I মূল"], ["ي"+p.lemma, "Form I মুদারি"],
+        [r1+r2+r2+r3, "Form II فعّل"], ["است"+p.lemma, "Form X استفعل"],
+        ["م"+r1+"ا"+r2+r3, "ইসমুল ফায়িল"], ["م"+r1+r2+"و"+r3, "ইসমুল মাফঊল"]
+      ];
+
+      box.innerHTML = `
+        <div class="card">
+          <div class="hero-head">
+            <div>
+              <div class="hero-word ar">${q}</div>
+              <div class="muted"><strong class="ar">${p.diacritics}</strong> — ${p.meaning}</div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" onclick="speakAr('${q.replace(/'/g,"")}')">🔊 শুনুন</button>
+              <button class="icon-btn ${isSaved ? "saved":""}" onclick="toggleSave('${q.replace(/'/g,"")}')">${isSaved ? "★ সেভড":"☆ সেভ"}</button>
+              <button class="icon-btn" onclick="navigator.clipboard?.writeText('${q}');toast('কপি হয়েছে')">📋 কপি</button>
+            </div>
+          </div>
+          ${matches.map(m => `
+            <div class="morph-box">
+              <div class="parts">
+                ${m.pre ? `<span class="part p-pre ar">${m.pre}</span><span class="muted">+</span>` : ""}
+                <span class="part p-stem ar">${m.stem}</span>
+                ${m.suf ? `<span class="muted">+</span><span class="part p-suf ar">${m.suf}</span>` : ""}
+              </div>
+              <div class="meta-tags">
+                <span class="tag">Root: <span class="ar">${m.entry.root}</span></span>
+                <span class="tag">${m.babTag}</span>
+                <span class="tag">${m.roleTag}</span>
+              </div>
+              <div class="meaning">${m.meaning}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="card">
+          <strong>রুট (${p.root}) — বাব ও ডেরিভেটিভ ফর্ম</strong>
+          <div class="grid">
+            ${babs.map(([ar, lbl]) => `
+              <div class="tile" onclick="goSearch('${ar}')">
+                <div class="tile-ar ar">${ar}</div>
+                <div class="muted">${lbl}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function goSearch(term) {
+      document.getElementById("q").value = term;
+      switchTab("search");
+      renderSearch(term);
+    }
+
+    function renderRootsGrid(filterText = "") {
+      const f = normAr(filterText);
+      const filtered = LEXICON.filter(e =>
+        !f || normAr(e.root).includes(f) || normAr(e.lemma).includes(f) || e.meaning.includes(filterText.trim())
+      );
+      document.getElementById("rootsGrid").innerHTML = filtered.map(e => `
+        <div class="tile" onclick="goSearch('${e.lemma}')">
+          <div class="tile-ar ar">${e.root}</div>
+          <div class="muted">${e.meaning}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["search","roots","saved","tools"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== name));
+      if (name === "roots") {
+        document.getElementById("tab-roots").innerHTML = `
+          <div class="card">
+            <strong>সব রুট (${LEXICON.length})</strong>
+            <input id="rootFilter" class="filter-input" placeholder="রুট, শব্দ বা বাংলা অর্থ দিয়ে ফিল্টার করুন..." oninput="renderRootsGrid(this.value)" />
+            <div class="grid" id="rootsGrid"></div>
+          </div>`;
+        renderRootsGrid("");
+      }
+      if (name === "saved") {
+        const s = getList("sl_saved");
+        document.getElementById("tab-saved").innerHTML = `<div class="card"><strong>সেভড শব্দ</strong><div class="chips">${
+          s.length ? s.map(x => `<button class="chip ar" onclick="goSearch('${x}')">${x}</button>`).join("") : `<span class="muted">এখনও কিছু সেভ করা হয়নি।</span>`
+        }</div></div>`;
+      }
+      if (name === "tools") {
+        const h = getList("sl_hist");
+        document.getElementById("tab-tools").innerHTML = `
+          <div class="card">
+            <strong>ডেটা ম্যানেজমেন্ট</strong>
+            <p class="muted">নিজের JSON লেক্সিকন ইমপোর্ট করে আরও হাজার হাজার রুট যোগ করতে পারো।</p>
+            <div class="actions">
+              <label class="icon-btn" style="cursor:pointer">📥 JSON ইমপোর্ট <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
+              <button class="icon-btn" onclick="exportData()">⬇️ ব্যাকআপ এক্সপোর্ট</button>
+              <button class="icon-btn" onclick="localStorage.removeItem('sl_hist');switchTab('tools');toast('হিস্ট্রি মুছেছে')">🗑️ হিস্ট্রি ক্লিয়ার</button>
+            </div>
+          </div>
+          <div class="card"><strong>সাম্প্রতিক সার্চ (${h.length})</strong><div class="chips">${
+            h.map(x => `<button class="chip ar" onclick="goSearch('${x}')">${x}</button>`).join("")
+          }</div></div>`;
+      }
+    }
+
+    function importJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) return toast("JSON অ্যারে প্রয়োজন");
+          const mapped = data.map((r, i) => ({
+            id: r.id || `custom_${i}`,
+            root: r.root || "",
+            lemma: r.lemma || "",
+            diacritics: r.diacritics || r.lemma || "",
+            bab: r.bab || "Custom",
+            meaning: r.meaning_bn || r.meaning || ""
+          })).filter(x => x.lemma && x.meaning);
+          LEXICON = [...LEXICON, ...mapped];
+          updateBadgeCount();
+          toast(`${mapped.length}টি নতুন এন্ট্রি যুক্ত হয়েছে`);
+        } catch { toast("JSON ফাইল পড়া যায়নি"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ saved: getList("sl_saved"), history: getList("sl_hist") }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sarflex-backup.json";
+      a.click();
+      toast("ব্যাকআপ ডাউনলোড হয়েছে");
+    }
+
+    document.getElementById("kb").innerHTML = KB_KEYS.map(k => `<button class="kb-key ar" onclick="insertKey('${k}')">${k}</button>`).join("");
+    function insertKey(k) { const inp = document.getElementById("q"); inp.value += k; renderSearch(inp.value); }
+
+    const samples = ["نصر","نصرت","نصرن","ينصر","تنصر","يستغفرون","يؤمنون","يرسلون","يعبدون","يستغفر"];
+    document.getElementById("samples").innerHTML = samples.map(s => `<button class="chip ar" onclick="goSearch('${s}')">${s}</button>`).join("");
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("goBtn").addEventListener("click", () => renderSearch(document.getElementById("q").value));
+    document.getElementById("clearBtn").addEventListener("click", () => { document.getElementById("q").value = ""; renderSearch(""); });
+    document.getElementById("q").addEventListener("input", e => renderSearch(e.target.value));
+
+    updateBadgeCount();
+    renderSearch("نصرت");
+  </script>
+</body>
+</html>
